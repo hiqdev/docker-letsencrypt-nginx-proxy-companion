@@ -60,7 +60,8 @@ for domain in "${domains[@]}"; do
   i=$(( $i + 1 ))
 done
 
-docker ps
+docker ps -a
+docker logs "$le_container_name"
 
 i=0
 for domain in "${domains[@]}"; do
