@@ -2,11 +2,9 @@
 
 {{ $activeContainers := whereExist $ "Env.LETSENCRYPT_HOST" }}
 
-{{ if $CurrentContainer.Env.NAMESPACE }}
+{{ if $CurrentContainer.Env.SCOPE_NAMESPACE }}
     {{ $activeContainers := whereLabelValueMatches $activeContainers "nginx-proxy.letsencrypt.namespace" $CurrentContainer.Env.SCOPE_NAMESPACE }}
 {{ end }}
-
-# {{ toJson $activeContainers }}
 
 LETSENCRYPT_CONTAINERS=(
     {{ range $hosts, $containers := groupBy $activeContainers "Env.LETSENCRYPT_HOST" }}
