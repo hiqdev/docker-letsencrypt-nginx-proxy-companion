@@ -10,7 +10,6 @@ LETSENCRYPT_CONTAINERS=(
     {{ range $hosts, $containers := groupBy $activeContainers "Env.LETSENCRYPT_HOST" }}
         {{ if trim $hosts }}
             {{ range $container := $containers }}
-                # {{ $container.Name }} / {{ $hosts }} - {{ toJson $container.Labels }}
                 {{ $cid := printf "%.12s" $container.ID }}
                 {{ if parseBool (coalesce $container.Env.LETSENCRYPT_SINGLE_DOMAIN_CERTS "false") }}
                     {{/* Explicit per-domain splitting of the certificate */}}
