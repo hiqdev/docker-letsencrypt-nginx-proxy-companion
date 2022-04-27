@@ -2,7 +2,7 @@
 
 {{ $activeContainers := whereExist $ "Env.LETSENCRYPT_HOST" }}
 {{ if $CurrentContainer.Env.SCOPE_NAMESPACE }}
-    {{ $activeContainers := whereLabelValueMatches $activeContainers "nginx-proxy.letsencrypt.namespace" (printf "^%q$" $CurrentContainer.Env.SCOPE_NAMESPACE) }}
+    {{ $activeContainers := whereLabelValueMatches $activeContainers "nginx-proxy.letsencrypt.namespace" (cat "^" $CurrentContainer.Env.SCOPE_NAMESPACE "$") }}
 {{ end }}
 
 LETSENCRYPT_CONTAINERS=(

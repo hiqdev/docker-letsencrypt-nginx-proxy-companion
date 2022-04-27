@@ -34,7 +34,7 @@ function cleanup {
   done
   # Cleanup the files created by this run of the test to avoid foiling following test(s).
   docker exec "$le_container_name" /app/cleanup_test_artifacts
-  # Remove the LE container, as it it network-scoped and may affect following test(s).
+  # Remove the LE container, as it it scoped and may affect following test(s).
   docker rm --force "$le_container_name" > /dev/null
 }
 trap cleanup EXIT
@@ -67,7 +67,6 @@ for domain in "${domains[@]}"; do
      service_data="$(docker exec "$le_container_name" cat /app/letsencrypt_service_data)"
      if grep -q "$domain" <<< "$service_data"; then
        echo "Domain $domain is on data list, but MUST not!"
-       echo $service_data
      else
        echo "Domain $domain was not included in the service_data."
      fi
