@@ -1,9 +1,8 @@
 {{ $CurrentContainer := where $ "ID" .Docker.CurrentContainerID | first }}
 
 {{ $activeContainers := whereExist $ "Env.LETSENCRYPT_HOST" }}
-
 {{ if $CurrentContainer.Env.SCOPE_NAMESPACE }}
-    {{ $activeContainers := whereLabelValueMatches $activeContainers "nginx-proxy.letsencrypt.namespace" $CurrentContainer.Env.SCOPE_NAMESPACE }}
+    {{ $activeContainers := whereLabelValueMatches $activeContainers "nginx-proxy.letsencrypt.namespace" (printf "^%q$" $CurrentContainer.Env.SCOPE_NAMESPACE) }}
 {{ end }}
 
 LETSENCRYPT_CONTAINERS=(
