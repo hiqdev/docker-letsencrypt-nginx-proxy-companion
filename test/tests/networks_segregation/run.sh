@@ -21,7 +21,7 @@ else
   le_container_name="$(basename "${0%/*}")"
 fi
 
-run_le_container ${1:?} "$le_container_name" "--env NETWORK_SCOPE=$test_net"
+run_le_container ${1:?} "$le_container_name" "--env SCOPE_NAMESPACE=primary"
 
 # Create the $domains array from comma separated domains in TEST_DOMAINS.
 IFS=',' read -r -a domains <<< "$TEST_DOMAINS"
@@ -36,16 +36,14 @@ function cleanup {
   docker exec "$le_container_name" /app/cleanup_test_artifacts
   # Remove the LE container, as it it network-scoped and may affect following test(s).
   docker rm --force "$le_container_name" > /dev/null
-  # Drop temp network
-  docker network rm "le_test_other_net1" > /dev/null
-  docker network rm "le_test_other_net2" > /dev/null
 }
 trap cleanup EXIT
 
-docker network create "le_test_other_net1" > /dev/null
-docker network create "le_test_other_net2" > /dev/null
-
-networks_map=("$test_net" le_test_other_net1 le_test_other_net2)
+labels_map=(
+  "nginx-proxy.letsencrypt.namespace=primary" 
+  "nginx-proxy.letsencrypt.namespace=secondary" 
+  "no-namespace=1"
+)
 
 # Run a separate nginx container for each domain in the $domains array.
 # Start all the containers in a row so that docker-gen debounce timers fire only once.
@@ -55,16 +53,16 @@ for domain in "${domains[@]}"; do
     --name "$domain" \
     -e "VIRTUAL_HOST=${domain}" \
     -e "LETSENCRYPT_HOST=${domain}" \
-    --network "${networks_map[i]}" \
-    nginx:alpine > /dev/null && echo "Started test web server for $domain in the network ${i}"
+    --label "${labels_map[i]}" \
+    nginx:alpine > /dev/null && echo "Started test web server for $domain with label ${labels_map[i]}"
 
   i=$(( $i + 1 ))
 done
 
 i=0
 for domain in "${domains[@]}"; do
-  if [ "${networks_map[i]}" != "$test_net" ]; then
-     echo "$domain is not in the primary network, cert should not be generated";
+  if [ "${i}" != 0 ]; then
+     echo "$domain does not belong to the same scope, cert should not be generated";
 
      service_data="$(docker exec "$le_container_name" cat /app/letsencrypt_service_data)"
      if grep -q "$domain" <<< "$service_data"; then
@@ -73,7 +71,7 @@ for domain in "${domains[@]}"; do
        echo "Domain $domain was not included in the service_data."
      fi
   else
-      echo "$domain is in the primary network, cert should be generated";
+      echo "$domain belongs to the same scope, cert should be generated";
 
       # Wait for a symlink at /etc/nginx/certs/$domain.crt
       wait_for_symlink "$domain" "$le_container_name"

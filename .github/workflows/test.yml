@@ -70,31 +70,31 @@ jobs:
       matrix:
         test-name:
           [
-            docker_api,
-            location_config,
-            certs_single,
-            certs_san,
-            certs_single_domain,
-            certs_standalone,
-            force_renew,
-            acme_accounts,
-            private_keys,
-            container_restart,
-            permissions_default,
-            permissions_custom,
-            symlinks,
-            acme_hooks,
+            # docker_api,
+            # location_config,
+            # certs_single,
+            # certs_san,
+            # certs_single_domain,
+            # certs_standalone,
+            # force_renew,
+            # acme_accounts,
+            # private_keys,
+            # container_restart,
+            # permissions_default,
+            # permissions_custom,
+            # symlinks,
+            # acme_hooks,
             networks_segregation
           ]
         setup: [2containers, 3containers]
         acme-ca: [pebble]
-        include:
-          - test-name: ocsp_must_staple
-            setup: 2containers
-            acme-ca: boulder
-          - test-name: ocsp_must_staple
-            setup: 3containers
-            acme-ca: boulder
+        # include:
+        #   - test-name: ocsp_must_staple
+        #     setup: 2containers
+        #     acme-ca: boulder
+        #   - test-name: ocsp_must_staple
+        #     setup: 3containers
+        #     acme-ca: boulder
     runs-on: ubuntu-latest
 
     steps:
