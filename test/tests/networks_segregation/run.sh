@@ -67,6 +67,7 @@ for domain in "${domains[@]}"; do
      service_data="$(docker exec "$le_container_name" cat /app/letsencrypt_service_data)"
      if grep -q "$domain" <<< "$service_data"; then
        echo "Domain $domain is on data list, but MUST not!"
+       echo $service_data
      else
        echo "Domain $domain was not included in the service_data."
      fi
