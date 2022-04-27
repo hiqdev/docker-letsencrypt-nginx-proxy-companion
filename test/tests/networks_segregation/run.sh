@@ -56,8 +56,11 @@ for domain in "${domains[@]}"; do
     --label "${labels_map[i]}" \
     nginx:alpine > /dev/null && echo "Started test web server for $domain with label ${labels_map[i]}"
 
+
   i=$(( $i + 1 ))
 done
+
+docker ps
 
 i=0
 for domain in "${domains[@]}"; do

@@ -101,3 +101,9 @@ Reusing private keys can help if you intend to use [HPKP](https://developer.mozi
     1. The container will use the special purpose `staging` configuration directory.
     1. The directory URI is forced to The Let's Encrypt v2 staging one (`ACME_CA_URI` is ignored)
     2. The account email address is forced empty (`DEFAULT_EMAIL` and `LETSENCRYPT_EMAIL` are ignored)
+
+
+#### Limiting acme-companion to containers in a specific network
+
+The `NETWORK_SCOPE` environment variable lets companion discover only those containers, that are in a specified Docker network.
+This option is useful when you have multiple public IP addresses on your server and run multiple 
