@@ -21,7 +21,7 @@ else
   le_container_name="$(basename "${0%/*}")"
 fi
 
-run_le_container ${1:?} "$le_container_name" "--env SCOPE_NAMESPACE=primary"
+run_le_container ${1:?} "$le_container_name" "--env SCOPE_NAME=primary"
 
 # Create the $domains array from comma separated domains in TEST_DOMAINS.
 IFS=',' read -r -a domains <<< "$TEST_DOMAINS"
@@ -39,10 +39,10 @@ function cleanup {
 }
 trap cleanup EXIT
 
-labels_map=(
-  "nginx-proxy.letsencrypt.namespace=primary" 
-  "nginx-proxy.letsencrypt.namespace=secondary" 
-  "no-namespace=1"
+env_map=(
+  "LETSENCRYPT_SCOPE=primary"
+  "LETSENCRYPT_SCOPE=secondary"
+  "FOO=1"
 )
 
 # Run a separate nginx container for each domain in the $domains array.
@@ -53,15 +53,11 @@ for domain in "${domains[@]}"; do
     --name "$domain" \
     -e "VIRTUAL_HOST=${domain}" \
     -e "LETSENCRYPT_HOST=${domain}" \
-    --label "${labels_map[i]}" \
-    nginx:alpine > /dev/null && echo "Started test web server for $domain with label ${labels_map[i]}"
-
+    -e "${env_map[i]}" \
+    nginx:alpine > /dev/null && echo "Started test web server for $domain with env ${env_map[i]}"
 
   i=$(( $i + 1 ))
 done
-
-docker ps -a
-docker logs "$le_container_name"
 
 i=0
 for domain in "${domains[@]}"; do

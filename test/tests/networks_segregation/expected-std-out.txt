@@ -1,7 +1,8 @@
-Started test web server for le1.wtf with label nginx-proxy.letsencrypt.namespace=primary
-Started test web server for le2.wtf with label nginx-proxy.letsencrypt.namespace=secondary
-Started test web server for le3.wtf with label no-namespace=1
+Started test web server for le1.wtf with env LETSENCRYPT_SCOPE=primary
+Started test web server for le2.wtf with env LETSENCRYPT_SCOPE=secondary
+Started test web server for le3.wtf with env FOO=1
 le1.wtf belongs to the same scope, cert should be generated
+Symlink to le1.wtf certificate has been generated.
 le2.wtf does not belong to the same scope, cert should not be generated
 Domain le2.wtf was not included in the service_data.
 le3.wtf does not belong to the same scope, cert should not be generated
