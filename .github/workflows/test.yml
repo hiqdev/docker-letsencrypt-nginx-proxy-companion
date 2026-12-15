@@ -24,7 +24,7 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
       - name: Build Image
         run: docker build -t "$IMAGE" .
       - name: Inspect Image
@@ -36,7 +36,7 @@ jobs:
       - name: Export Image Artifact
         run: docker save $IMAGE > companion.tar
       - name: Upload Image Artifact
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v4
         with:
           name: companion.tar
           path: companion.tar
@@ -47,12 +47,12 @@ jobs:
 
     steps:
       - name: Checkout Docker official images tests
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
         with:
           repository: docker-library/official-images
           path: official-images
       - name: Download Builded Image
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v4
         with:
           name: companion.tar
       - name: Import Builded Image
@@ -98,7 +98,7 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
       # PREPARE RUNNER ENV
       - name: Add Test Domains in /etc/hosts
         run: |
@@ -121,7 +121,7 @@ jobs:
         run: test/setup/setup-nginx-proxy.sh
       # ADD BUILT IMAGE
       - name: Download Built Image
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v4
         with:
           name: companion.tar
       - name: Import Built Image
